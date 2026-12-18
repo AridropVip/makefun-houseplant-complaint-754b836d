@@ -1,23 +1,31 @@
-"""Deterministic make.fun entry: writes one fixed line to /output/entry.txt.
+"""Entry: the text a houseplant sends after a week without water."""
 
-No dependencies, network, randomness, or secrets. For local testing only,
-falls back to ./output/entry.txt beside this file when /output is absent.
-"""
+import os
 
-from pathlib import Path
-
-TEXT = (
-    "Day seven without water: I've upgraded from houseplant to househaunt. "
-    "Water me, or explain to guests why the fern whispers your name at night."
+MESSAGE = (
+    "Day seven without water: I have started photosynthesizing "
+    "pure spite, and unlike me, it is thriving."
 )
 
 
+def validate(line: str) -> str:
+    """Keep the complaint one short message inside the 160-character gate."""
+    if "\n" in line.strip():
+        raise ValueError("houseplant complaint must be a single line")
+    if not line.strip():
+        raise ValueError("houseplant complaint must not be empty")
+    if len(line) > 160:
+        raise ValueError("houseplant complaint must fit in 160 characters")
+    if "water" not in line.lower():
+        raise ValueError("complaint should name the missing water")
+    return line
+
+
 def main() -> None:
-    output_dir = Path("/output")
-    if not output_dir.is_dir():
-        output_dir = Path(__file__).resolve().parent / "output"
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "entry.txt").write_text(TEXT, encoding="utf-8")
+    line = validate(MESSAGE)
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
+        handle.write(line + "\n")
 
 
 if __name__ == "__main__":
